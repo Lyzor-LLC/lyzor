@@ -8,11 +8,11 @@ export const members: Member[] = [
     discord_id: "344131223230087177",
     projects: [
       {
-        name: "coffin.vip",
+        name: "Lyzor LLC",
         description:
-          "The all-in-one Discord bot that brings your server to life with powerful moderation, music, and fun features",
-        url: "https://github.com/bot-coffin",
-        icon: "https://cdn.discordapp.com/avatars/1363652581355819238/353d5b6b460e2fbe2c04a1c2c60f906d.png?size=4096",
+          "Lyzor LLC operates digital products ranging from Discord Bots to full fledged apps.",
+        url: "https://lyzor.netlify.app/",
+        icon: ".../../../../public/icon.png",
         type: "website" as const,
       },
     ],
