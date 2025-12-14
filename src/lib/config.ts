@@ -5,7 +5,7 @@ export const members: Member[] = [
     name: "lockfile",
     link: "https://doxiado.dev/",
     github: "doxiado-dev",
-    discord_id: "763141886834769980",
+    discord_id: "344131223230087177",
     projects: [
       {
         name: "coffin.vip",
@@ -18,16 +18,16 @@ export const members: Member[] = [
     ],
   },
   {
-    name: "Nova",
+    name: "yan",
     link: "https://nova.dev",
-    github: "Nova-Prolab",
-    discord_id: "542192795289518086",
+    github: "sombrasvivasss",
+    discord_id: "1318015940780363821",
   },
   {
-    name: "iduckfult",
+    name: "derreick",
     link: "https://duckccy.dev",
-    github: "duckccy",
-    discord_id: "617183072626016256",
+    github: "derreick",
+    discord_id: "1124737231496683543",
   },
   {
     name: "cache",
@@ -37,7 +37,7 @@ export const members: Member[] = [
   },
  
 ].sort((a, b) => {
-  const topOrder = ["lockfile", "iduckfult", "Nova"];
+  const topOrder = ["lockfile", "yan", "derreick"];
   if (topOrder.includes(a.name) && topOrder.includes(b.name)) return topOrder.indexOf(a.name) - topOrder.indexOf(b.name);
   if (topOrder.includes(a.name)) return -1;
   if (topOrder.includes(b.name)) return 1;
