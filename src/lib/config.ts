@@ -4,7 +4,7 @@ export const members: Member[] = [
   {
     name: "lockfile",
     link: "https://doxiado.dev/",
-    github: "doxiado-dev",
+    github: "lockfilement",
     discord_id: "344131223230087177",
     projects: [
       {
@@ -12,7 +12,7 @@ export const members: Member[] = [
         description:
           "Lyzor LLC operates digital products ranging from Discord Bots to full fledged apps.",
         url: "https://lyzor.netlify.app/",
-        icon: ".../../../../public/icon.png",
+        icon: "public/icon.png",
         type: "website" as const,
       },
     ],
