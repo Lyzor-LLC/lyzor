@@ -19,15 +19,25 @@ export const members: Member[] = [
   },
   {
     name: "yan",
-    link: "https://nova.dev",
+    link: "https://xanaxx.vercel.app/",
     github: "sombrasvivasss",
-    discord_id: "1318015940780363821",
+    discord_id: "1436451809903382599",
   },
   {
     name: "derreick",
-    link: "https://duckccy.dev",
+    link: "https://www.bender.ink/",
     github: "derreick",
     discord_id: "1124737231496683543",
+    projects: [
+      {
+        name: "Bender LLC",
+        description:
+          "bender is Discord's premier all-in-one app",
+        url: "https://www.bender.ink/",
+        icon: "https://cdn.discordapp.com/avatars/642932959749472296/4e86cfc97851fa95a2eaff2910fe52a2.png?size=4096",
+        type: "website" as const,
+      },
+    ],
   },
   {
     name: "cache",
