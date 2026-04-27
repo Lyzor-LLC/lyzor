@@ -2,8 +2,8 @@ import type { Member } from "@/types/member";
 
 export const members: Member[] = [
   {
-    name: "lockfile",
-    link: "https://doxiado.dev/",
+    name: "beirut",
+    link: "https://beirut.cat/",
     github: "lockfilement",
     discord_id: "344131223230087177",
     projects: [
@@ -12,42 +12,34 @@ export const members: Member[] = [
         description:
           "Lyzor LLC operates digital products ranging from Discord Bots to full fledged apps.",
         url: "https://lyzor.netlify.app/",
-        icon: "https://raw.githubusercontent.com/lockfilement/lyzor/refs/heads/main/public/icon.png?token=GHSAT0AAAAAADRHGZI47EOLTKPVF53K3LAO2KDMZLQ",
+        icon: "https://raw.githubusercontent.com/lockfilement/lyzor/refs/heads/main/public/icon.png?token=GHSAT0AAAAAADXDU6Z57BXXH6RNBGEKUYJ22POWZOA",
+        type: "website" as const,
+      },
+      {
+        name: "lowest",
+        description:
+          "An all in one bot dedicated to providing the best experience to the best servers on Discord.",
+        url: "https://lowest.pro/",
+        icon: "https://avatars.githubusercontent.com/u/192934364?s=400&u=1c99b5e31d4b38c3e632821fa16ff502cecb3d5f&v=4",
         type: "website" as const,
       },
     ],
   },
   {
-    name: "yan",
+    name: "alex",
     link: "https://xanaxx.vercel.app/",
     github: "sombrasvivasss",
     discord_id: "1436451809903382599",
   },
   {
-    name: "derreick",
-    link: "https://www.bender.ink/",
-    github: "derreick",
-    discord_id: "1124737231496683543",
-    projects: [
-      {
-        name: "Bender LLC",
-        description:
-          "bender is Discord's premier all-in-one app",
-        url: "https://www.bender.ink/",
-        icon: "https://cdn.discordapp.com/avatars/642932959749472296/4e86cfc97851fa95a2eaff2910fe52a2.png?size=4096",
-        type: "website" as const,
-      },
-    ],
-  },
-  {
-    name: "cache",
-    link: "https://dsc.gg/curebot",
-    github: "x2dh",
-    discord_id: "1243274323402293259",
+    name: "tim",
+    link: "https://github.com/qqsmu",
+    github: "qqsmu",
+    discord_id: "1328497824760856606",
   },
  
 ].sort((a, b) => {
-  const topOrder = ["lockfile", "yan", "derreick"];
+  const topOrder = ["beirut", "alex", "tim"];
   if (topOrder.includes(a.name) && topOrder.includes(b.name)) return topOrder.indexOf(a.name) - topOrder.indexOf(b.name);
   if (topOrder.includes(a.name)) return -1;
   if (topOrder.includes(b.name)) return 1;
