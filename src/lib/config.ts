@@ -12,7 +12,7 @@ export const members: Member[] = [
         description:
           "Lyzor LLC operates digital products ranging from Discord Bots to full fledged apps.",
         url: "https://lyzor.netlify.app/",
-        icon: "https://raw.githubusercontent.com/lockfilement/lyzor/refs/heads/main/public/icon.png?token=GHSAT0AAAAAADXDU6Z57BXXH6RNBGEKUYJ22POWZOA",
+        icon: "https://avatars.githubusercontent.com/u/226920714?s=400&u=3419a9e97c9ada24037cd8d8846cea18e9d6cf2d&v=4",
         type: "website" as const,
       },
       {
