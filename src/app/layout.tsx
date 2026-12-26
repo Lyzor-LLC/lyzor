@@ -10,7 +10,7 @@ const kodeMono = Kode_Mono({
 
 export const metadata: Metadata = {
   title: "lyzor",
-  description: "lyzor official homepage",
+  description: "Lyzor LLC builds and operates Discord bots and apps. Home of lowest.",
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
         <meta name="darkreader-lock" />
       </head>
       <body
-        className={`${kodeMono.variable} antialiased w-screen h-screen bg-background text-foreground`}
+        className={`${kodeMono.variable} antialiased min-h-screen text-foreground`}
       >
         <GradientContainer />
         {children}

@@ -163,3 +163,17 @@ body::before {
 *:focus {
   outline: none; /* ✌️ pmo shadcn dialog */
 }
+html {
+  scroll-behavior: smooth;
+  background: #101e26;
+}
+
+body {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
