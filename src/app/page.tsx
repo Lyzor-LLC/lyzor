@@ -185,7 +185,7 @@ export default async function Home() {
               Contact
             </a>
           </nav>
-          <span>© 2026 Lyzor LLC</span>
+          <span>© {new Date().getFullYear()} Lyzor LLC</span>
         </div>
       </footer>
     </>

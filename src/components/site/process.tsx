@@ -25,6 +25,8 @@ const DWELL = 6000;
 export function Process() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState({ x: 0, y: 0, w: 0, h: 0 });
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -39,6 +41,12 @@ export function Process() {
     return () => removeEventListener("resize", measure);
   }, [index]);
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.4 });
+    observer.observe(root.current!);
+    return () => observer.disconnect();
+  }, []);
+
   const step = steps[index];
   const corners = [
     [frame.x, frame.y, "border-t border-l"],
@@ -49,7 +57,10 @@ export function Process() {
 
   return (
     <div
+      ref={root}
       className="mt-12 md:mt-16"
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
       onPointerLeave={() => setPaused(false)}
     >
@@ -83,7 +94,7 @@ export function Process() {
         <div
           key={index}
           className="dwell h-px bg-[#00c082]"
-          style={{ animationDuration: `${DWELL}ms`, animationPlayState: paused ? "paused" : "running" }}
+          style={{ animationDuration: `${DWELL}ms`, animationPlayState: paused || !inView ? "paused" : "running" }}
           onAnimationEnd={() => setIndex((index + 1) % steps.length)}
         />
       </div>

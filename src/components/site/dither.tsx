@@ -12,10 +12,16 @@ const fragment = `
 precision highp float;
 uniform vec2 size;
 uniform vec3 trail[12];
+uniform vec3 ripples[4];
+uniform float intro;
 uniform float time;
 uniform float cell;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -35,13 +41,22 @@ void main() {
   vec2 uv = c * cell / size.y;
   float t = time * 0.05;
   vec2 warp = vec2(fbm(uv * 2.4 + t), fbm(uv * 2.4 - t + 4.0));
-  float f = smoothstep(0.28, 0.66, fbm(uv * 2.6 + warp * 1.5 + vec2(t, -t * 0.5)));
+  float f = smoothstep(0.46, 0.86, fbm(uv * 2.6 + warp * 1.5 + vec2(t, -t * 0.5)));
   float reveal = 0.0;
   for (int i = 0; i < 12; i++) {
     float d = distance(c * cell / size.y, trail[i].xy);
     reveal = max(reveal, trail[i].z * smoothstep(0.22, 0.0, d));
   }
   f += 0.4 * reveal;
+  for (int i = 0; i < 4; i++) {
+    float age = ripples[i].z;
+    float life = clamp(age / 1.6, 0.0, 1.0);
+    float ring = exp(-pow((distance(c * cell / size.y, ripples[i].xy) - age * 0.9) / 0.07, 2.0));
+    f += 1.1 * ring * (1.0 - life);
+  }
+  vec2 middle = vec2(size.x / size.y, 1.0) * 0.5;
+  float shown = clamp((intro * (length(middle) + 0.45) - distance(uv, middle)) / 0.45, 0.0, 1.0);
+  f *= shown * shown * (3.0 - 2.0 * shown);
 
   float level = floor(clamp(f, 0.0, 1.0) * 3.0 + bayer8(c)) / 3.0;
 
@@ -50,7 +65,7 @@ void main() {
   vec3 glow = mix(vec3(0.0, 0.647, 0.804), vec3(0.0, 0.753, 0.51),
                   clamp(gl_FragCoord.x / size.x, 0.0, 1.0));
   vec3 color = mix(bg, mid, clamp(level * 1.6, 0.0, 1.0));
-  color = mix(color, glow, clamp(level - 0.4, 0.0, 1.0) * 0.6);
+  color = mix(color, glow, clamp(level - 0.5, 0.0, 1.0) * 0.45);
   gl_FragColor = vec4(color, 1.0);
 }
 `;
@@ -85,6 +100,8 @@ export function Dither() {
     const uniform = (name: string) => gl.getUniformLocation(program, name);
     const size = uniform("size"),
       trail = uniform("trail[0]"),
+      ripples = uniform("ripples[0]"),
+      intro = uniform("intro"),
       time = uniform("time"),
       cell = uniform("cell");
 
@@ -92,12 +109,22 @@ export function Dither() {
     // x, y and strength of the last twelve cursor positions
     const points = new Float32Array(36);
     let head = 0;
+    // x, y and age in seconds of the last four clicks
+    const waves = new Float32Array(12).fill(9);
+    let wave = 0;
+    let start = 0;
+    let before = 0;
     let frame = 0;
     let visible = true;
 
     const draw = (now: number) => {
       for (let i = 2; i < 36; i += 3) points[i] *= 0.965;
       gl.uniform3fv(trail, points);
+      start ||= now;
+      for (let i = 2; i < 12; i += 3) waves[i] += Math.min(0.05, (now - before) / 1000) || 0;
+      before = now;
+      gl.uniform3fv(ripples, waves);
+      gl.uniform1f(intro, still ? 1 : 1 - (1 - Math.min(1, (now - start) / 1800)) ** 3);
       gl.uniform1f(time, still ? 12 : now / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (visible && !still) frame = requestAnimationFrame(draw);
@@ -123,6 +150,13 @@ export function Dither() {
       points.set([x, y, 1], head * 3);
       head = (head + 1) % 12;
     };
+    const press = (e: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      if (e.clientY > box.bottom) return;
+      waves.set([(e.clientX - box.left) / box.height, (box.bottom - e.clientY) / box.height, 0], wave * 3);
+      wave = (wave + 1) % 4;
+    };
+
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       cancelAnimationFrame(frame);
@@ -131,6 +165,7 @@ export function Dither() {
     observer.observe(canvas);
     addEventListener("resize", resize);
     addEventListener("pointermove", move, { passive: true });
+    addEventListener("pointerdown", press, { passive: true });
     resize();
 
     return () => {
@@ -138,6 +173,7 @@ export function Dither() {
       observer.disconnect();
       removeEventListener("resize", resize);
       removeEventListener("pointermove", move);
+      removeEventListener("pointerdown", press);
     };
   }, []);
 

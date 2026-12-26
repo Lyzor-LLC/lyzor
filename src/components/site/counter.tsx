@@ -18,7 +18,12 @@ export function Counter({ value }: { value: number }) {
       <span className="sr-only">{value.toLocaleString("en-US")}</span>
       {chars.map((char, i) =>
         /\d/.test(char) ? (
-          <span key={chars.length - i} aria-hidden className="digit">
+          <span
+            key={chars.length - i}
+            aria-hidden
+            className={run ? "digit digit-blur" : "digit"}
+            style={{ animationDelay: `${i * 90}ms` }}
+          >
             <span
               className="digit-strip"
               style={{

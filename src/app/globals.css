@@ -277,10 +277,10 @@ body {
     animation: swipe 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--swipe-delay, 140ms) both;
   }
 
-  /* cards lit by the cursor */
+  /* cards lit by the cursor: --x --y --on --flare are set by <Spotlight> */
   .spot {
     position: relative;
-    background: var(--color-raise);
+    background-color: var(--color-raise);
     border: 1px solid var(--color-line);
   }
   .spot::before,
@@ -290,23 +290,23 @@ body {
     inset: -1px;
     border-radius: inherit;
     pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.4s;
   }
   .spot::before {
-    background: radial-gradient(320px at var(--x, 50%) var(--y, 50%), rgb(0 192 130 / 0.1), transparent 70%);
+    opacity: calc(var(--on, 0) * (1 + var(--flare, 0) * 0.7));
+    background: radial-gradient(
+      circle calc(320px * (1 + var(--flare, 0) * 0.2)) at var(--x, 50%) var(--y, 50%),
+      rgb(120 240 215 / 0.09),
+      transparent 100%
+    );
   }
   .spot::after {
     padding: 1px;
-    background: radial-gradient(240px at var(--x, 50%) var(--y, 50%), #00c2b0, transparent 70%);
+    opacity: var(--on, 0);
+    background: radial-gradient(200px circle at var(--x, 50%) var(--y, 50%), rgb(70 225 200 / 0.75), transparent 100%);
     mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
-  }
-  .spot-grid:hover .spot::after,
-  .spot:hover::before {
-    opacity: 1;
   }
   .spot-grid .cell {
     opacity: 0;
@@ -346,22 +346,14 @@ body {
   .star:active {
     transform: scale(0.97);
   }
-  .star::before,
-  .star-glow {
-    content: "";
+  .star-layer {
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(90px circle at var(--x, 0) var(--y, 0), #35e0c0, rgb(0 165 205 / 0.6) 35%, transparent 70%);
-  }
-  .star-glow {
-    inset: -6px;
-    filter: blur(12px);
-    opacity: 0.55;
-    background: radial-gradient(50px circle at calc(var(--x, 0px) + 6px) calc(var(--y, 0px) + 6px), #00c082, transparent 70%);
-  }
-  .star:active::before {
-    filter: brightness(1.6);
+    left: -48px;
+    top: -48px;
+    width: calc(100% + 96px);
+    height: calc(100% + 96px);
+    z-index: 2;
+    pointer-events: none;
   }
   .star-body {
     position: relative;
@@ -464,6 +456,47 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+/* nav entrance and rolling blur */
+@layer components {
+  .nav-logo {
+    animation: pop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+  .nav-pill {
+    animation: unfold 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  }
+  .roll:active {
+    scale: 0.94;
+  }
+  .digit-blur {
+    animation: blur-roll 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+    clip-path: inset(0 0 0 100% round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+@keyframes blur-roll {
+  0%,
+  100% {
+    filter: blur(0);
+  }
+  18% {
+    filter: blur(0.04em);
   }
 }
 @media (prefers-reduced-motion: reduce) {
