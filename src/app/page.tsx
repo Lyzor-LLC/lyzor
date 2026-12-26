@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Counter } from "@/components/site/counter";
 import { Dither } from "@/components/site/dither";
+import { LowestBanner, type Guild } from "@/components/site/lowest-banner";
 import { Nav } from "@/components/site/nav";
 import { Process } from "@/components/site/process";
 import { Spotlight } from "@/components/site/spotlight";
@@ -26,6 +27,17 @@ async function getLive(): Promise<Live | null> {
       : null;
   } catch {
     return null;
+  }
+}
+
+// The three biggest servers lowest lists publicly.
+async function getGuilds(): Promise<Guild[]> {
+  try {
+    const res = await fetch("https://lowest.pro/api/lowest/guilds/top", { next: { revalidate } });
+    const data = res.ok ? await res.json() : [];
+    return Array.isArray(data) ? data.slice(0, 3) : [];
+  } catch {
+    return [];
   }
 }
 
@@ -66,7 +78,7 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default async function Home() {
-  const live = await getLive();
+  const [live, guilds] = await Promise.all([getLive(), getGuilds()]);
 
   return (
     <>
@@ -111,16 +123,8 @@ export default async function Home() {
         <section id="work" className="page scroll-mt-4 pt-20 md:pt-28">
           <Heading label="Products" title="What we've built" />
           <Spotlight className="mt-10">
-            <a href="https://lowest.pro/" target="_blank" rel="noreferrer" className="spot group block rounded-[20px] p-2 md:grid md:grid-cols-[3fr_2fr] md:gap-2">
-              <div className="relative aspect-[2.2/1] overflow-hidden rounded-[14px] md:aspect-auto md:min-h-[22rem]">
-                <Image
-                  src="/lowest.png"
-                  alt="The lowest website"
-                  fill
-                  sizes="(min-width: 768px) 680px, 100vw"
-                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.035]"
-                />
-              </div>
+            <a href="https://lowest.pro/" target="_blank" rel="noreferrer" className="spot group block rounded-[20px] p-2">
+              <LowestBanner live={live} guilds={guilds} />
               <div className="flex flex-col px-4 pb-4 pt-5">
                 <div className="flex items-center justify-between gap-4">
                   <h3 className="text-[1.375rem] font-medium leading-tight tracking-[-0.02em]">lowest</h3>
@@ -129,7 +133,7 @@ export default async function Home() {
                 <p className="mt-2 text-soft">
                   An all in one bot: moderation, security, voice channels, music and Last.fm.
                 </p>
-                <dl className="mt-auto flex flex-wrap justify-between gap-4 pt-8">
+                <dl className="flex flex-wrap justify-between gap-4 pt-8">
                   {live ? (
                     <>
                       <Stat label="People">{live.users.toLocaleString("en-US")}</Stat>
