@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import ColorThief from "colorthief";
 import { fetchGitHub } from "@/lib/actions";
 import type { GitHubStats } from "@/lib/actions";
 import { Card } from "@/components/ui/card";
@@ -30,6 +29,7 @@ type ExtendedMember = Member & {
   stats?: GitHubStats;
 };
 
+// Average color of the album cover, weighted toward the saturated pixels.
 const extractSpotifyColor = async (
   url: string,
 ): Promise<[number, number, number] | null> => {
@@ -41,7 +41,20 @@ const extractSpotifyColor = async (
       img.onerror = reject;
       img.src = url;
     });
-    return new ColorThief().getColor(img);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 16;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(img, 0, 0, 16, 16);
+    const { data } = context.getImageData(0, 0, 16, 16);
+    const sum = [0, 0, 0];
+    let total = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const rgb = [data[i], data[i + 1], data[i + 2]];
+      const weight = Math.max(...rgb) - Math.min(...rgb) + 1;
+      rgb.forEach((value, c) => (sum[c] += value * weight));
+      total += weight;
+    }
+    return sum.map((value) => Math.round(value / total)) as [number, number, number];
   } catch {
     return null;
   }

@@ -22,7 +22,7 @@ export function LowestBanner({ live, guilds }: Props) {
             <br />
             server <em>needs.</em>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://lowest.pro/api/lowest/logo.png" alt="" />
+            <img src="/lowest.png" alt="" />
           </p>
           <p className="lw-text">
             Moderation, security, voice channels
