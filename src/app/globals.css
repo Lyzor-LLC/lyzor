@@ -338,31 +338,30 @@ body {
   .star {
     position: relative;
     display: inline-block;
-    overflow: hidden;
     border-radius: 999px;
     padding: 1px;
     background: var(--color-line);
+    transition: transform 0.2s;
+  }
+  .star:active {
+    transform: scale(0.97);
   }
   .star::before,
-  .star::after {
+  .star-glow {
     content: "";
     position: absolute;
-    width: 300%;
-    height: 50%;
-    border-radius: 50%;
-    opacity: 0.8;
-    animation: star 6s linear infinite alternate;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(90px circle at var(--x, 0) var(--y, 0), #35e0c0, rgb(0 165 205 / 0.6) 35%, transparent 70%);
   }
-  .star::before {
-    top: -12px;
-    left: -250%;
-    background: radial-gradient(circle, #00a5cd, transparent 10%);
+  .star-glow {
+    inset: -6px;
+    filter: blur(12px);
+    opacity: 0.55;
+    background: radial-gradient(50px circle at calc(var(--x, 0px) + 6px) calc(var(--y, 0px) + 6px), #00c082, transparent 70%);
   }
-  .star::after {
-    bottom: -12px;
-    right: -250%;
-    background: radial-gradient(circle, #00c082, transparent 10%);
-    animation-name: star-back;
+  .star:active::before {
+    filter: brightness(1.6);
   }
   .star-body {
     position: relative;
@@ -406,19 +405,67 @@ body {
     transform: none;
   }
 }
-@keyframes star {
-  to {
-    transform: translateX(-100%);
-    opacity: 0.1;
+/* words flip in, arrows, grain, mobile menu */
+@layer components {
+  .word {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    animation: flip 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-}
-@keyframes star-back {
-  to {
-    transform: translateX(100%);
-    opacity: 0.1;
+  .arrow {
+    transition:
+      translate 0.3s,
+      color 0.3s;
+  }
+  .group:hover .arrow,
+  .star:hover .arrow {
+    translate: 2px -2px;
+    color: var(--color-text);
+  }
+  .spot:hover {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+  }
+  .burger {
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+  }
+  .burger span {
+    display: block;
+    width: 14px;
+    height: 1.5px;
+    background: var(--color-text);
+    transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .burger[aria-expanded="true"] span:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+  .burger[aria-expanded="true"] span:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+  .menu li {
+    animation: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @media (min-width: 40rem) {
+    .burger {
+      display: none;
+    }
   }
 }
 
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-90deg) translateY(0.3em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -427,6 +474,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

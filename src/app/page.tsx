@@ -1,8 +1,10 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Counter } from "@/components/site/counter";
+import { Headline } from "@/components/site/headline";
 import { Dither } from "@/components/site/dither";
-import { LowestBanner, type Guild } from "@/components/site/lowest-banner";
+import { LowestBanner } from "@/components/site/lowest-banner";
+import { StarButton } from "@/components/site/star-button";
+import { getGuilds, getLive } from "@/lib/lowest";
 import { Nav } from "@/components/site/nav";
 import { Process } from "@/components/site/process";
 import { Spotlight } from "@/components/site/spotlight";
@@ -13,33 +15,6 @@ const SUPPORT = "https://discord.gg/4K24dquaGz";
 const GITHUB = "https://github.com/Lyzor-LLC";
 
 export const revalidate = 300;
-
-type Live = { users: number; servers: number; commands: number };
-
-// Real numbers from lowest. If the API is down the page hides them.
-async function getLive(): Promise<Live | null> {
-  try {
-    const res = await fetch("https://lowest.pro/api/lowest/live", { next: { revalidate } });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return typeof data.users === "number" && typeof data.servers === "number" && typeof data.commands === "number"
-      ? data
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-// The three biggest servers lowest lists publicly.
-async function getGuilds(): Promise<Guild[]> {
-  try {
-    const res = await fetch("https://lowest.pro/api/lowest/guilds/top", { next: { revalidate } });
-    const data = res.ok ? await res.json() : [];
-    return Array.isArray(data) ? data.slice(0, 3) : [];
-  } catch {
-    return [];
-  }
-}
 
 const services = [
   ["Product Development", "Applications built from scratch, from the first screen to long term maintenance."],
@@ -62,7 +37,7 @@ function Heading({ label, title, text }: { label: string; title: string; text?: 
 
 function Arrow() {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden className="inline-block h-[0.8em] w-[0.8em] shrink-0 text-soft" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
+    <svg viewBox="0 0 16 16" aria-hidden className="arrow inline-block h-[0.8em] w-[0.8em] shrink-0 text-soft" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
       <path d="M4 12 12 4M5.5 4H12v6.5" />
     </svg>
   );
@@ -89,30 +64,8 @@ export default async function Home() {
             <Dither />
           </div>
           <div className="page flex min-h-svh flex-col justify-end pb-24 pt-32 md:pb-14">
-            <h1 className="text-[clamp(2.1rem,5.6vw,5.75rem)] font-medium leading-[1.02] tracking-[-0.04em]">
-              {live ? (
-                <>
-                  <span className="block">
-                    <span className="swipe">
-                      <Counter value={live.servers} />
-                    </span>{" "}
-                    communities.
-                  </span>
-                  <span className="block">
-                    <span className="swipe [--swipe-delay:380ms]">
-                      <Counter value={live.users} />
-                    </span>{" "}
-                    people.
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="block">Bots and apps,</span>
-                  <span className="block">built to run.</span>
-                </>
-              )}
-            </h1>
-            <div className="mt-6 border-t border-line pt-5">
+            <Headline initial={live} />
+            <div className="rise mt-6 flex border-t border-line pt-5 [animation-delay:700ms] md:mt-14 md:justify-end md:pt-6">
               <a href="#work" className="label border-b border-current pb-1 !text-text">
                 See the products ↓
               </a>
@@ -172,20 +125,22 @@ export default async function Home() {
             title="What we can do for you."
             text="Beyond our own products, we bring the same approach to work with others."
           />
-          <Spotlight className="mt-10 grid gap-3 sm:grid-cols-2">
+          <Spotlight className="mt-10 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
             {services.map(([name, text], i) => (
-              <article key={name} className="spot cell flex min-h-[200px] flex-col justify-between gap-6 rounded-[20px] p-6" style={{ animationDelay: `${i * 90}ms` }}>
+              <article key={name} className={`spot cell ${i === 0 || i === 3 ? "md:col-span-2" : ""} flex min-h-[200px] flex-col justify-between gap-6 rounded-[20px] p-6`} style={{ animationDelay: `${i * 90}ms` }}>
                 <h3 className="text-xl font-medium tracking-[-0.02em]">{name}</h3>
                 <p className="text-soft">{text}</p>
               </article>
             ))}
           </Spotlight>
-          <p className="label mt-6">What we build with</p>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs uppercase">
+          <div className="mt-6 flex flex-wrap items-baseline gap-x-8 gap-y-3">
+          <p className="label">What we build with</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs uppercase">
             {stack.map((tech) => (
               <li key={tech}>{tech}</li>
             ))}
           </ul>
+          </div>
         </section>
 
         <section id="team" className="page pt-24 md:pt-36">
@@ -199,11 +154,9 @@ export default async function Home() {
           <div className="flex flex-col items-center text-center">
             <p className="label">Contact</p>
             <h2 className="title mt-4 max-w-[19ch]">Got something to say? Find us on Discord. We&apos;ll get back to you.</h2>
-            <a href={SUPPORT} target="_blank" rel="noreferrer" className="star mt-9">
-              <span className="star-body">
-                Join the Discord <Arrow />
-              </span>
-            </a>
+            <StarButton href={SUPPORT}>
+              Join the Discord <Arrow />
+            </StarButton>
           </div>
           <dl className="mt-20 grid gap-x-12 gap-y-6 border-t border-line pt-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:mt-28">
             <div>

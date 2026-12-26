@@ -1,7 +1,7 @@
-export type Guild = { id: string; name: string; members: number; icon: string | null };
+import type { Guild, Live } from "@/lib/lowest";
 
 type Props = {
-  live: { users: number; servers: number; commands: number } | null;
+  live: Live | null;
   guilds: Guild[];
 };
 

@@ -11,7 +11,7 @@ void main() { gl_Position = vec4(p, 0.0, 1.0); }
 const fragment = `
 precision highp float;
 uniform vec2 size;
-uniform vec2 mouse;
+uniform vec3 trail[12];
 uniform float time;
 uniform float cell;
 
@@ -36,8 +36,12 @@ void main() {
   float t = time * 0.05;
   vec2 warp = vec2(fbm(uv * 2.4 + t), fbm(uv * 2.4 - t + 4.0));
   float f = smoothstep(0.28, 0.66, fbm(uv * 2.6 + warp * 1.5 + vec2(t, -t * 0.5)));
-  float d = distance(c * cell / size.y, mouse);
-  f += 0.35 * smoothstep(0.28, 0.0, d);
+  float reveal = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float d = distance(c * cell / size.y, trail[i].xy);
+    reveal = max(reveal, trail[i].z * smoothstep(0.22, 0.0, d));
+  }
+  f += 0.4 * reveal;
 
   float level = floor(clamp(f, 0.0, 1.0) * 3.0 + bayer8(c)) / 3.0;
 
@@ -80,20 +84,20 @@ export function Dither() {
 
     const uniform = (name: string) => gl.getUniformLocation(program, name);
     const size = uniform("size"),
-      mouse = uniform("mouse"),
+      trail = uniform("trail[0]"),
       time = uniform("time"),
       cell = uniform("cell");
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const target = [-9, -9];
-    const current = [-9, -9];
+    // x, y and strength of the last twelve cursor positions
+    const points = new Float32Array(36);
+    let head = 0;
     let frame = 0;
     let visible = true;
 
     const draw = (now: number) => {
-      current[0] += (target[0] - current[0]) * 0.08;
-      current[1] += (target[1] - current[1]) * 0.08;
-      gl.uniform2f(mouse, current[0], current[1]);
+      for (let i = 2; i < 36; i += 3) points[i] *= 0.965;
+      gl.uniform3fv(trail, points);
       gl.uniform1f(time, still ? 12 : now / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (visible && !still) frame = requestAnimationFrame(draw);
@@ -112,10 +116,13 @@ export function Dither() {
 
     const move = (e: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
-      target[0] = (e.clientX - box.left) / box.height;
-      target[1] = (box.bottom - e.clientY) / box.height;
+      const x = (e.clientX - box.left) / box.height;
+      const y = (box.bottom - e.clientY) / box.height;
+      const last = ((head + 11) % 12) * 3;
+      if (Math.hypot(x - points[last], y - points[last + 1]) < 0.04) return;
+      points.set([x, y, 1], head * 3);
+      head = (head + 1) % 12;
     };
-
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       cancelAnimationFrame(frame);

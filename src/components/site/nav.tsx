@@ -13,6 +13,7 @@ const items = [
 export function Nav() {
   const [active, setActive] = useState("");
   const [dot, setDot] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
   const links = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
@@ -36,6 +37,13 @@ export function Nav() {
   }, []);
 
   useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    addEventListener("keydown", close);
+    return () => removeEventListener("keydown", close);
+  }, [open]);
+
+  useEffect(() => {
     const el = links.current[active];
     setDot(el ? el.offsetLeft + el.offsetWidth / 2 : null);
   }, [active]);
@@ -46,7 +54,17 @@ export function Nav() {
         <a href="#top" aria-label="lyzor home" className="glass pointer-events-auto grid h-9 w-9 place-items-center rounded-full">
           <Image src="/logo.svg" alt="" width={24} height={24} />
         </a>
-        <div className="glass pointer-events-auto relative h-9 rounded-full p-[3px]">
+        <button
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="burger glass pointer-events-auto"
+        >
+          <span />
+          <span />
+        </button>
+        <div className="glass pointer-events-auto relative hidden h-9 rounded-full p-[3px] sm:block">
           <ul className="flex h-full gap-0.5">
             {items.map(([label, id]) => (
               <li key={id} className="flex">
@@ -74,6 +92,23 @@ export function Nav() {
           />
         </div>
       </nav>
+      {open && (
+        <div className="page pt-2 sm:hidden">
+          <ul className="menu glass pointer-events-auto ml-auto w-56 rounded-2xl p-1.5">
+            {items.map(([label, id], i) => (
+              <li key={id} style={{ animationDelay: `${i * 50}ms` }}>
+                <a
+                  href={`#${id}`}
+                  onClick={() => setOpen(false)}
+                  className={`block rounded-xl px-4 py-3 ${active === id ? "bg-white/10" : "text-soft"}`}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </header>
   );
 }
