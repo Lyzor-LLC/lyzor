@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
-import { Kode_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
-import { GradientContainer } from "@/components/ui/gContainer";
 
-const kodeMono = Kode_Mono({
-  variable: "--font-kode-mono",
+const sans = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin"],
 });
 
+const mono = IBM_Plex_Mono({
+  variable: "--font-plex",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
 export const metadata: Metadata = {
-  title: "lyzor",
+  title: "Lyzor LLC",
   description: "Lyzor LLC builds and operates Discord bots and apps. Home of lowest.",
 };
 
@@ -19,16 +24,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`dark ${sans.variable} ${mono.variable}`}>
       <head>
         <meta name="darkreader-lock" />
       </head>
-      <body
-        className={`${kodeMono.variable} antialiased min-h-screen text-foreground`}
-      >
-        <GradientContainer />
-        {children}
-      </body>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }
