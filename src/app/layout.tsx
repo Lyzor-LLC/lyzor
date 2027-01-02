@@ -14,8 +14,8 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Lyzor LLC",
-  description: "Lyzor LLC builds and operates Discord bots and apps. Home of lowest.",
+  title: "Lyzor",
+  description: "Lyzor builds and operates Discord bots and apps. Home of lowest.",
 };
 
 export default function RootLayout({

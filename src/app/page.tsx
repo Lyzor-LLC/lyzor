@@ -162,7 +162,7 @@ export default async function Home() {
             <div>
               <dt className="label">Company</dt>
               <dd className="mt-1 max-w-md">
-                Lyzor LLC operates digital products ranging from Discord bots to full fledged apps.
+                Lyzor operates digital products ranging from Discord bots to full fledged apps.
               </dd>
             </div>
             <div>
@@ -185,7 +185,7 @@ export default async function Home() {
               Contact
             </a>
           </nav>
-          <span>© {new Date().getFullYear()} Lyzor LLC</span>
+          <span>© {new Date().getFullYear()} Lyzor</span>
         </div>
       </footer>
     </>

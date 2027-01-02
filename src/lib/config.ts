@@ -8,9 +8,9 @@ export const members: Member[] = [
     discord_id: "344131223230087177",
     projects: [
       {
-        name: "Lyzor LLC",
+        name: "Lyzor",
         description:
-          "Lyzor LLC operates digital products ranging from Discord Bots to full fledged apps.",
+          "Lyzor operates digital products ranging from Discord Bots to full fledged apps.",
         url: "https://lyzor.netlify.app/",
         icon: "/logo.svg",
         type: "website" as const,
